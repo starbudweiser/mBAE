@@ -31,6 +31,14 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--
 .sc-option { display: flex; align-items: flex-start; gap: var(--space-2\.5); padding: var(--space-1\.5) var(--space-2); border-radius: var(--radius); color: var(--text); cursor: pointer; }
 .sc-option:hover { background: var(--surface-hover); }
 .sc-option.is-selected { background: var(--surface-selected); color: var(--text-strong); }
+/* Survol et sélection sans encadré (cartes, lignes, tuiles) : seul le fond change */
+.sc-selectable { transition: background-color 150ms ease-out; cursor: pointer; outline: none; }
+.sc-selectable:hover { background: var(--surface-hover); }
+.sc-selectable.is-selected { background: var(--surface-selected); color: var(--text-strong); }
+.sc-selectable:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .sc-selectable { transition: none; } }
+/* Encart de résumé (état + action) : contenu centré */
+.sc-summary { display: flex; flex-direction: column; align-items: center; gap: var(--space-1\.5); text-align: center; padding: var(--space-3); border-radius: var(--radius-lg); background: var(--surface-raised); }
 .sc-option__label { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); font-weight: 500; line-height: 1.25; }
 .sc-choice { width: var(--size-choice); height: var(--size-choice); box-sizing: border-box; flex: none; margin-top: 1px; border: 1.5px solid var(--border-control); background: var(--surface); display: grid; place-items: center; color: var(--on-accent); font: 700 11px/1 var(--font-sans); }
 .sc-choice--radio { border-radius: var(--radius-full); }
