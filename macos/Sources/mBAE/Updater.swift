@@ -8,7 +8,7 @@
 //   <!-- notes:xx --> de release_notes.py) s'affichent dans la langue de l'appli avant toute installation ;
 // - « Installer et relancer » : téléchargement (api.github.com et *.githubusercontent.com seulement), SHA-256 du .sha256,
 //   ditto, identifiant, version annoncée, codesign --strict --deep, Team ID 35KLMK53PN, même exigence de signature que
-//   l'appli en cours, ticket de notarisation (stapler) ; script à part : attend la fin de l'appli, garde l'ancienne copie,
+//   l'appli en cours, ticket de notarisation (codesign -R=notarized) ; script à part : attend la fin de l'appli, garde l'ancienne copie,
 //   remplace par ditto, la remet en cas d'échec, relance ;
 // - dossier non inscriptible : droits demandés par la fenêtre système (osascript) ;
 // - SKYRIM_TOOLS_NO_UPDATE_CHECK désactive la vérification automatique (essais) ;
@@ -227,8 +227,14 @@ enum Updater {
         if cur[acceptKey] == nil, teamID(of: currentApp.path) == teamID {
             guard let want = requirement(of: currentApp.path), requirement(of: app.path) == want else { return fail() }
         }
-        if checkNotarization, run("/usr/bin/xcrun", ["stapler", "validate", app.path]).status != 0 { return fail() }
+        if checkNotarization, !isNotarized(app.path) { return fail() }
         return app
+    }
+
+    /// Ticket de notarisation (agrafé, sinon demandé en ligne) lu par codesign, présent sur tout Mac. Pas `xcrun stapler` :
+    /// il n'existe qu'avec les outils de développement, et sans eux le contrôle échouait toujours chez les utilisateurs.
+    static func isNotarized(_ app: String) -> Bool {
+        run("/usr/bin/codesign", ["--verify", "-R=notarized", app]).status == 0
     }
 
     // MARK: Textes (mêmes clés dans les 4 langues)
