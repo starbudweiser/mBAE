@@ -12,7 +12,8 @@
 //   remplace par ditto, la remet en cas d'échec, relance ;
 // - dossier non inscriptible : droits demandés par la fenêtre système (osascript) ;
 // - SKYRIM_TOOLS_NO_UPDATE_CHECK désactive la vérification automatique (essais) ;
-// - clé Info.plist SkyrimUpdateAcceptBundleID : l'édition de test reçoit le paquet officiel.
+// - clé Info.plist SkyrimUpdateAcceptBundleID : l'édition de test reçoit le paquet officiel ;
+// - plusieurs éditions dans une release : chacune prend le zip à son nom (Updater.zipName, « HORIZONs Test » → HORIZONs-Test.zip).
 //
 // Utilisation : UpdateEngine.shared.configure(repo: "nEXUSWATCH", lang: { L.lang })  puis  UpdateEngine.shared.start() ;
 // menu « Rechercher les mises à jour… » : UpdateEngine.shared.installAppMenuItem() ou UpdateEngine.shared.checkNow().
@@ -67,8 +68,13 @@ enum Updater {
         return host == apiHost || host.hasSuffix(".githubusercontent.com")
     }
 
+    /// Nom du zip propre à une édition (« HORIZONs Test » → « HORIZONs-Test.zip ») : une release peut porter plusieurs
+    /// éditions de la même appli, chacune doit recevoir la sienne (même identifiant, mêmes données).
+    static func zipName(for appName: String) -> String { appName.replacingOccurrences(of: " ", with: "-") + ".zip" }
+
     /// Réponse de GET /releases : releases publiées (ni brouillon ni préversion) portant un zip et son .sha256.
-    static func parseReleases(_ data: Data) -> [UpdateRelease] {
+    /// `prefer` : zip de l'édition installée s'il est là, sinon le zip arm64, sinon le premier.
+    static func parseReleases(_ data: Data, prefer: String? = nil) -> [UpdateRelease] {
         guard let list = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else { return [] }
         var out: [UpdateRelease] = []
         for j in list {
@@ -82,7 +88,7 @@ enum Updater {
                 urls[name] = url
             }
             let zips = urls.keys.filter { $0.hasSuffix(".zip") && urls[$0 + ".sha256"] != nil }.sorted()
-            guard let zip = zips.first(where: { $0.contains("arm64") }) ?? zips.first,
+            guard let zip = zips.first(where: { $0 == prefer }) ?? zips.first(where: { $0.contains("arm64") }) ?? zips.first,
                   let zipURL = urls[zip], let shaURL = urls[zip + ".sha256"] else { continue }
             out.append(UpdateRelease(tag: tag, version: version.description, body: j["body"] as? String ?? "",
                                      zipName: zip, zipURL: zipURL, shaURL: shaURL))
@@ -328,6 +334,8 @@ final class UpdateEngine: ObservableObject {
     private(set) var brandName: String?
     /// Vérification automatique active (réglage de l'appli, s'il y en a un).
     var autoCheck: () -> Bool = { true }
+    /// Installation sans question quand une version paraît (réglage de l'appli, s'il y en a un) ; sinon la fenêtre est proposée.
+    var autoInstall: () -> Bool = { false }
     /// Appli occupée (nettoyage en cours…) : l'installation attend.
     var canInstall: () -> Bool = { true }
 
@@ -401,7 +409,10 @@ final class UpdateEngine: ObservableObject {
             let plan = UpdatePlan(current: currentVersion, target: target, releases: newer)
             self.plan = plan
             state = .available(plan)
-            if manual { present(plan) } else if defaults.string(forKey: "updater.skipped") != target.version { presentWhenActive(plan) }
+            if manual { present(plan) }
+            else if defaults.string(forKey: "updater.skipped") != target.version {
+                if autoInstall() && canInstall() { install(plan) } else { presentWhenActive(plan) }
+            }
         }
     }
 
@@ -430,7 +441,7 @@ final class UpdateEngine: ObservableObject {
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = text
-        alert.runModal()
+        alert.runCenteredOnAppWindow()
     }
 
     /// Texte d'un état d'échec (clé err_*), dans la langue de l'appli.
@@ -453,7 +464,7 @@ final class UpdateEngine: ObservableObject {
         }
     }
 
-    func insertMenuItem() {
+    private func insertMenuItem() {
         guard let menu = NSApp.mainMenu?.items.first?.submenu,
               !menu.items.contains(where: { $0.representedObject as? String == "updater" }) else { return }
         let item = NSMenuItem(title: Updater.text("menu", lang: currentLang), action: #selector(UpdateMenuTarget.fire), keyEquivalent: "")
@@ -511,8 +522,9 @@ final class UpdateEngine: ObservableObject {
                   let (data, response) = try? await session.data(for: req),
                   let status = (response as? HTTPURLResponse)?.statusCode else { return nil }
             if status == 404, attempt == 0, await githubToken() != nil { useToken = true; continue }
-            if status == 404 { return [] }
-            return status == 200 ? Updater.parseReleases(data) : nil
+            // dépôt introuvable ou privé sans accès : une erreur, jamais « à jour »
+            if status == 404 { return nil }
+            return status == 200 ? Updater.parseReleases(data, prefer: Updater.zipName(for: appName)) : nil
         }
         return nil
     }
@@ -639,7 +651,7 @@ final class UpdateEngine: ObservableObject {
 }
 
 /// Cible de l'élément de menu (NSMenuItem a besoin d'un objet Objective-C).
-final class UpdateMenuTarget: NSObject {
+@MainActor final class UpdateMenuTarget: NSObject {
     static let shared = UpdateMenuTarget()
     @MainActor @objc func fire() { UpdateEngine.shared.checkNow() }
 }
