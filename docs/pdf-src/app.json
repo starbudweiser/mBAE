@@ -1,0 +1,15 @@
+{
+  "nom": "mBAE",
+  "lettre": 0,
+  "accent": "#1583c4",
+  "version": "2.0.2",
+  "date": ["24 décembre 2026", "December 24, 2026"],
+  "collection": "SKYRIM MAC TOOLKIT",
+  "auteurs": "Starbudweiser & Claude Code (Anthropic)",
+  "licence": "MIT",
+  "depot": "github.com/starbudweiser/mBAE",
+  "icone": "../img/icone.png",
+  "img": "../img",
+  "sortie": "..",
+  "documents": ["presentation", "guide"]
+}
