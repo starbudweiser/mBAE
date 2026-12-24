@@ -100,6 +100,7 @@ final class AppModel {
         switch outcome {
         case .success(let r):
             if r.total == 0 { setStatus(N_("Archive vide.")) }
+            else if r.unreadable > 0 { setStatus(N_("Extraction terminée : {n} fichiers extraits, {bad} illisibles (données tronquées), {skipped} ignorés (chemin non sûr)."), ["n": r.extracted, "bad": r.unreadable, "skipped": r.skipped], tone: .danger) }
             else if r.skipped > 0 { setStatus(N_("Extraction terminée : {n} fichiers extraits ({skipped} ignorés : chemin non sûr)."), ["n": r.extracted, "skipped": r.skipped], tone: .success) }
             else { setStatus(N_("Extraction terminée : {n} fichiers extraits."), ["n": r.total], tone: .success) }
         case .failure(let e):

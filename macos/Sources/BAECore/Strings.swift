@@ -37,6 +37,7 @@ let translations: [String: [String]] = [
     "Tout sélectionner": ["Select All", "Seleziona tutto", "Seleccionar todo"],
     "Copier": ["Copy", "Copia", "Copiar"],
     "Archive corrompue : données tronquées.": ["Corrupted archive: data truncated.", "Archivio danneggiato: dati troncati.", "Archivo dañado: datos truncados."],
+    "Extraction terminée : {n} fichiers extraits, {bad} illisibles (données tronquées), {skipped} ignorés (chemin non sûr).": ["Extraction complete: {n} files extracted, {bad} unreadable (truncated data), {skipped} skipped (unsafe path).", "Estrazione completata: {n} file estratti, {bad} illeggibili (dati troncati), {skipped} ignorati (percorso non sicuro).", "Extracción terminada: {n} archivos extraídos, {bad} ilegibles (datos truncados), {skipped} omitidos (ruta no segura)."],
     "Extraction terminée : {n} fichiers extraits ({skipped} ignorés : chemin non sûr).": ["Extraction complete: {n} files extracted ({skipped} skipped: unsafe path).", "Estrazione completata: {n} file estratti ({skipped} ignorati: percorso non sicuro).", "Extracción terminada: {n} archivos extraídos ({skipped} omitidos: ruta no segura)."],
     "Décompression impossible : données invalides.": ["Cannot decompress: invalid data.", "Decompressione impossibile: dati non validi.", "No se puede descomprimir: datos no válidos."],
     "Impossible de lire l'archive : {err}": ["Cannot read the archive: {err}", "Impossibile leggere l'archivio: {err}", "No se puede leer el archivo: {err}"],

@@ -28,7 +28,8 @@ func unpack(_ raw: Data, realSize: Int) throws -> Data {
 public struct ExtractResult {
     public var total = 0      // fichiers de l'archive
     public var skipped = 0    // noms refusés (chemin non sûr)
-    public var extracted: Int { total - skipped }
+    public var unreadable = 0 // données tronquées, rien écrit
+    public var extracted: Int { total - skipped - unreadable }
 }
 
 extension BethesdaArchive {
@@ -96,7 +97,7 @@ extension BethesdaArchive {
             }
             do { try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true) }
             catch { throw ArchiveError.io(error.localizedDescription) }
-            guard let data = try bytes(of: item, from: f) else { continue }
+            guard let data = try bytes(of: item, from: f) else { result.unreadable += 1; continue }
             var isDir: ObjCBool = false
             if !(fm.fileExists(atPath: dest.path, isDirectory: &isDir) && isDir.boolValue) {
                 do { try data.write(to: dest) } catch { throw ArchiveError.io(error.localizedDescription) }
