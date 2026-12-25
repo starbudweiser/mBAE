@@ -45,7 +45,7 @@ Click a column title to sort the list. It shows up to 2,500 files, but the count
 
 The folder tree of the archive is recreated in the destination. Files with the same name are replaced without asking, so an empty folder is the safest choice. Closing the window or quitting stops the extraction, and files already written stay in place.
 
-For BA2 textures (DX10), mBAE rebuilds the DDS header. Files whose internal path is absolute or contains `..` are not extracted; the final message counts them.
+For BA2 textures (DX10), mBAE rebuilds the DDS header. Files whose internal path is absolute or contains `..` are not extracted; the final message counts them. Files whose data is truncated are not written either: the message reports them separately, as unreadable.
 
 You cannot extract a single file: extract everything, then take the one you need.
 
@@ -56,6 +56,7 @@ You cannot extract a single file: extract everything, then take the one you need
 | Waiting | No archive open |
 | Ready to extract. | The archive has been read |
 | Extraction complete | Files extracted, and skipped if any |
+| Extraction complete, with unreadable files | Truncated data: those files are not written; download the archive again |
 | Empty archive. | Nothing to extract |
 | Unrecognized archive | Not a valid .bsa or .ba2 |
 | Corrupted archive | Truncated table or data; download the file again |

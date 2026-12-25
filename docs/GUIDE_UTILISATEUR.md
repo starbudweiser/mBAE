@@ -45,7 +45,7 @@ Un clic sur un titre de colonne trie la liste. Elle affiche au plus 2 500 fichie
 
 L'arborescence de l'archive est recréée dans la destination. Les fichiers de même nom sont remplacés sans question, donc un dossier vide est le choix le plus sûr. Fermer la fenêtre ou quitter arrête l'extraction, et les fichiers déjà écrits restent en place.
 
-Pour les textures BA2 (DX10), mBAE reconstruit l'en-tête DDS. Les fichiers dont le chemin interne est absolu ou contient `..` ne sont pas extraits ; le message final les compte.
+Pour les textures BA2 (DX10), mBAE reconstruit l'en-tête DDS. Les fichiers dont le chemin interne est absolu ou contient `..` ne sont pas extraits ; le message final les compte. Les fichiers dont les données sont tronquées ne sont pas écrits non plus : le message les signale à part, comme illisibles.
 
 On ne peut pas extraire un fichier seul : extrayez tout, puis prenez celui qu'il vous faut.
 
@@ -56,6 +56,7 @@ On ne peut pas extraire un fichier seul : extrayez tout, puis prenez celui qu'il
 | En attente | Aucune archive ouverte |
 | Prêt pour l'extraction. | L'archive est lue |
 | Extraction terminée | Fichiers extraits, et ignorés s'il y en a |
+| Extraction terminée, avec des fichiers illisibles | Données tronquées : ces fichiers ne sont pas écrits ; retéléchargez l'archive |
 | Archive vide. | Rien à extraire |
 | Archive non reconnue | Ni un .bsa ni un .ba2 valide |
 | Archive corrompue | Table ou données tronquées ; retéléchargez le fichier |

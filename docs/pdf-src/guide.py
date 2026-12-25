@@ -75,13 +75,13 @@ d.add(title(("Extraction", "Extraction"), ("Extraire les fichiers", "Extracting 
 d.add(title(("Extraction", "Extraction"), ("Textures et sécurité", "Textures and safety")) +
       text("Pour une archive BA2 de textures (DX10), mBAE reconstruit l'en-tête DDS de chaque texture.",
            "For a BA2 texture archive (DX10), mBAE rebuilds the DDS header of each texture.", tags=True) +
-      text("Un fichier dont le chemin interne est absolu ou contient « .. » n'est pas extrait : il aurait pu s'écrire hors du dossier choisi. Le message final compte ces fichiers ignorés.",
-           "A file whose internal path is absolute or contains “..” is not extracted, because it could be written outside the chosen folder. The final message counts these skipped files.") +
+      text("Un fichier dont le chemin interne est absolu ou contient « .. » n'est pas extrait : il aurait pu s'écrire hors du dossier choisi. Le message final compte ces fichiers ignorés. Les fichiers tronqués sont comptés à part, comme illisibles.",
+           "A file whose internal path is absolute or contains “..” is not extracted, because it could be written outside the chosen folder. The final message counts these skipped files. Truncated files are counted separately, as unreadable.") +
       h3(("Les messages", "Messages")) +
       table((["Message", "Signification"], ["Message", "Meaning"]),
             [(["En attente", "Aucune archive ouverte"], ["Waiting", "No archive open"]),
              (["Prêt pour l'extraction.", "L'archive est lue"], ["Ready to extract.", "The archive has been read"]),
-             (["Extraction terminée", "Nombre de fichiers extraits, et ignorés s'il y en a"], ["Extraction complete", "Number of files extracted, and skipped if any"]),
+             (["Extraction terminée", "Fichiers extraits ; les ignorés et les illisibles sont comptés"], ["Extraction complete", "Files extracted; skipped and unreadable ones are counted"]),
              (["Archive vide.", "Rien à extraire"], ["Empty archive.", "Nothing to extract"]),
              (["Archive non reconnue", "Ce n'est ni un .bsa ni un .ba2 valide"], ["Unrecognized archive", "Not a valid .bsa or .ba2"]),
              (["Archive corrompue", "Table ou données tronquées. Retéléchargez le fichier"], ["Corrupted archive", "Truncated table or data. Download the file again"]),
