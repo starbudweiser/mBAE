@@ -1,8 +1,9 @@
 // Mise à jour automatique des applis Skyrim Tools et personnelles (Swift). Remplace UpdateCheck.swift.
 //
-// FICHIER COMMUN : la source est _tools/shared/Updater.swift (avec UpdaterView.swift), recopiée dans chaque appli par
-// _tools/sync_shared.sh. Ne pas le modifier dans une appli. Tests : _tools/shared/swift-tests (swift test).
-// Mêmes règles que _tools/shared/updater.py :
+// FICHIER COMMUN : la source est /Volumes/OWC 6To/TAF/DEV/_TOOLS/shared/Updater.swift (avec UpdaterView.swift),
+// recopiée dans chaque appli par les sync_shared.sh de DEV/_TOOLS (toolkit) et de SKYRIM/TOOLS/MAC/_tools (Skyrim).
+// Ne pas le modifier dans une appli. Tests : DEV/_TOOLS/shared/swift-tests (swift test).
+// Mêmes règles que SKYRIM/TOOLS/MAC/_tools/shared/updater.py :
 // - une requête par jour au plus (GET /repos/starbudweiser/<dépôt>/releases), plus « Rechercher les mises à jour… » ;
 // - les releases publiées plus récentes que la version installée sont listées, leurs notes (balises
 //   <!-- notes:xx --> de release_notes.py) s'affichent dans la langue de l'appli avant toute installation ;
@@ -143,14 +144,22 @@ enum Updater {
 
     // MARK: Script d'installation
 
-    private static func quoted(_ s: String) -> String { "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+    static func quoted(_ s: String) -> String { "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+
+    /// AppleScript qui lance `script` en arrière-plan avec les droits administrateur. Le texte du script est transmis tel quel :
+    /// aucun fichier modifiable par un autre programme de la session ne s'exécute en root.
+    static func administratorScript(running script: String, privileged: Bool = true) -> String {
+        let command = "/bin/sh -c \(quoted(script)) >/dev/null 2>&1 &"
+        let escaped = command.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"").replacingOccurrences(of: "\n", with: "\\n")
+        return "do shell script \"\(escaped)\"" + (privileged ? " with administrator privileges" : "")
+    }
 
     /// Script lancé à part : attend la fin de l'appli, garde l'ancienne copie, remplace par ditto (la remet en cas d'échec), relance.
     /// `quiet` : relance sans passer au premier plan ; `chown` « uid:gid » : copie faite avec des droits administrateur.
     static func installScript(pid: Int32, newApp: String, destination: String, relaunch: Bool, quiet: Bool = false, chown: String? = nil) -> String {
         let old = destination + ".old"
         let own = chown.map { "/usr/sbin/chown -R \(quoted($0)) \(quoted(destination)) 2>/dev/null\n" } ?? ""
-        let reopen = relaunch ? "/usr/bin/open \(quiet ? "-g " : "")\(quoted(destination))\n" : ""
+        let reopen = relaunch ? "/usr/bin/open \(quiet ? "-g --env SPLASH_QUIET=1 " : "")\(quoted(destination))\n" : ""
         return """
         #!/bin/sh
         while kill -0 \(pid) 2>/dev/null; do sleep 0.2; done
@@ -218,7 +227,7 @@ enum Updater {
         guard shaMatches(zip, text: shaText) else { return nil }
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("skyrim-update-\(UUID().uuidString)")
         func fail() -> URL? { try? FileManager.default.removeItem(at: dir); return nil }
-        do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch { return nil }
+        do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700]) } catch { return nil }
         guard run("/usr/bin/ditto", ["-x", "-k", zip.path, dir.path]).status == 0,
               let apps = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil).filter({ $0.pathExtension == "app" }),
               apps.count == 1, let app = apps.first else { return fail() }
@@ -621,22 +630,27 @@ final class UpdateEngine: ObservableObject {
         let destination = Bundle.main.bundleURL
         let fm = FileManager.default
         let writable = fm.isWritableFile(atPath: destination.deletingLastPathComponent().path) && fm.isWritableFile(atPath: destination.path)
-        let quiet = ProcessInfo.processInfo.environment["SKYRIM_TOOLS_UPDATE_QUIET"] != nil
+        // appli en arrière-plan (installation automatique) : la relance ne prend pas le focus
+        let quiet = ProcessInfo.processInfo.environment["SKYRIM_TOOLS_UPDATE_QUIET"] != nil || !NSApp.isActive
         let chown = writable ? nil : "\(getuid()):\(getgid())"
-        let script = fm.temporaryDirectory.appendingPathComponent("skyrim-install-\(UUID().uuidString).sh")
         let text = Updater.installScript(pid: ProcessInfo.processInfo.processIdentifier, newApp: newApp.path, destination: destination.path,
                                          relaunch: true, quiet: quiet, chown: chown)
-        do { try text.write(to: script, atomically: true, encoding: .utf8) } catch { return .failed }
         let process = Process()
         if writable {
+            // dossier de travail et script réservés à l'utilisateur (0700)
+            let work = fm.temporaryDirectory.appendingPathComponent("skyrim-install-\(UUID().uuidString)")
+            let script = work.appendingPathComponent("install.sh")
+            do {
+                try fm.createDirectory(at: work, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+                try text.write(to: script, atomically: true, encoding: .utf8)
+                try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: script.path)
+            } catch { return .failed }
             process.executableURL = URL(fileURLWithPath: "/bin/sh")
             process.arguments = [script.path]
         } else {
             // dossier protégé : droits demandés par la fenêtre système ; le script tourne en arrière-plan jusqu'à la fin de l'appli
-            let command = "/bin/sh '\(script.path)' >/dev/null 2>&1 &"
-            let escaped = command.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
             process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-            process.arguments = ["-e", "do shell script \"\(escaped)\" with administrator privileges"]
+            process.arguments = ["-e", Updater.administratorScript(running: text)]
             process.standardOutput = FileHandle.nullDevice
             process.standardError = FileHandle.nullDevice
             do { try process.run() } catch { return .failed }

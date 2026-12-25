@@ -65,11 +65,11 @@ enum Socle {
         /// Contour des radios, cases à cocher et champs non sélectionnés. 3,2:1 sur surface (sombre), 3,9:1 sur surface (clair).
         static let borderControl = dynamic(dark: (0.4784, 0.4784, 0.5098, 1), light: (0.5216, 0.4706, 0.3490, 1))
         /// Titres, libellés de boutons secondaires, option sélectionnée, sur tout fond bg-* et surface-*.
-        static let textStrong = dynamic(dark: (1.0000, 1.0000, 1.0000, 1), light: (0.1098, 0.0941, 0.0549, 1))
+        static let textStrong = dynamic(dark: (0.9529, 0.9176, 0.8471, 1), light: (0.1098, 0.0941, 0.0549, 1))
         /// Texte courant sur tout fond bg-* et surface-*.
-        static let text = dynamic(dark: (0.9608, 0.9608, 0.9686, 1), light: (0.1686, 0.1490, 0.0980, 1))
+        static let text = dynamic(dark: (0.8941, 0.8627, 0.7961, 1), light: (0.1686, 0.1490, 0.0980, 1))
         /// Texte secondaire : sous-titres, libellés de stats, en-têtes de tableau. ≥ 6,2:1 sur tous les fonds.
-        static let textMuted = dynamic(dark: (0.5961, 0.5961, 0.6235, 1), light: (0.3608, 0.3255, 0.2392, 1))
+        static let textMuted = dynamic(dark: (0.6353, 0.6118, 0.5647, 1), light: (0.3608, 0.3255, 0.2392, 1))
         /// Méta-informations, surtitres, compteurs, indications. ≥ 4,7:1 sur tous les fonds.
         static let textSubtle = dynamic(dark: (0.5412, 0.5412, 0.5725, 1), light: (0.3725, 0.3333, 0.2431, 1))
         /// Texte d'un contrôle désactivé uniquement (exempté du contraste).
@@ -84,8 +84,8 @@ enum Socle {
         static let accentFillHover = dynamic(dark: (0.0275, 0.3490, 0.5216, 1), light: (0.0275, 0.3490, 0.5216, 1))
         /// Bouton principal enfoncé.
         static let accentFillPressed = dynamic(dark: (0.0471, 0.2902, 0.4314, 1), light: (0.0471, 0.2902, 0.4314, 1))
-        /// Libellé sur accent-fill et ses états.
-        static let onAccentFill = dynamic(dark: (1.0000, 1.0000, 1.0000, 1), light: (1.0000, 1.0000, 1.0000, 1))
+        /// Libellé sur accent-fill et ses états. Crème en sombre (4,96:1), blanc en clair.
+        static let onAccentFill = dynamic(dark: (0.9529, 0.9176, 0.8471, 1), light: (1.0000, 1.0000, 1.0000, 1))
         /// L'accent en texte : chemins, liens, valeurs mises en avant. ≥ 5,4:1 sur tous les fonds.
         static let accentText = dynamic(dark: (0.2510, 0.6118, 1.0000, 1), light: (0.0118, 0.3529, 0.5294, 1))
         /// L'appel principal d'un écran — un seul par écran (Ouvrir, Importer, Créer). Libellé on-action.
